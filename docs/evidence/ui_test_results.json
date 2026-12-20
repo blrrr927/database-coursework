@@ -1,0 +1,135 @@
+{
+  "executed_at_cst": "2026-12-21 01:37:49",
+  "checks": {
+    "red_square_theme": {
+      "buttonRadius": "0px",
+      "cardRadius": "0px",
+      "headerBackground": "rgb(122, 31, 31)"
+    },
+    "javascript_facility_filter": {
+      "visibleCards": 2,
+      "visibleNames": [
+        "Computing Lab",
+        "Science Lab"
+      ],
+      "counter": "Showing 2 of 6 facilities",
+      "marker": "marker-survived"
+    },
+    "booking_availability": {
+      "facility": "Classroom A",
+      "date": "2027-03-15",
+      "slots": [
+        {
+          "code": "S1",
+          "time": "09:00 - 10:00",
+          "state": "Already approved",
+          "classes": "slot-option is-approved"
+        },
+        {
+          "code": "S2",
+          "time": "10:00 - 11:00",
+          "state": "Available",
+          "classes": "slot-option"
+        },
+        {
+          "code": "S3",
+          "time": "11:00 - 12:00",
+          "state": "Available",
+          "classes": "slot-option"
+        },
+        {
+          "code": "S4",
+          "time": "13:00 - 14:00",
+          "state": "Available",
+          "classes": "slot-option"
+        },
+        {
+          "code": "S5",
+          "time": "14:00 - 15:00",
+          "state": "Available",
+          "classes": "slot-option"
+        },
+        {
+          "code": "S6",
+          "time": "15:00 - 16:00",
+          "state": "Available",
+          "classes": "slot-option"
+        }
+      ]
+    },
+    "client_validation": {
+      "attempts": [
+        {
+          "expected": "Please choose one of the six time slots.",
+          "actual": "Please choose one of the six time slots.",
+          "visible": true
+        },
+        {
+          "expected": "Please choose a facility.",
+          "actual": "Please choose a facility.",
+          "visible": true
+        },
+        {
+          "expected": "Please choose a booking date.",
+          "actual": "Please choose a booking date.",
+          "visible": true
+        },
+        {
+          "expected": "The booking date must be later than today, judged in China Standard Time.",
+          "actual": "The booking date must be later than today, judged in China Standard Time.",
+          "visible": true
+        }
+      ],
+      "booking_count_before": "15",
+      "booking_count_after": "15",
+      "blocked_request": true
+    },
+    "cancel_confirmation_dismiss": {
+      "dialog": "Cancel this booking? This cannot be undone.",
+      "booking_4_status": "PENDING"
+    },
+    "cancel_confirmation_accept": {
+      "dialog": "Cancel this booking? This cannot be undone.",
+      "booking_4_status": "CANCELLED",
+      "row_retained": true
+    },
+    "admin_conflict": {
+      "flash": "Approval blocked: this facility, date and time slot already has an approved booking. The request remains PENDING.",
+      "booking_2_status": "PENDING",
+      "approved_count_for_slot": 1
+    },
+    "ui_submit_booking": {
+      "booking_id": 16,
+      "status": "PENDING",
+      "flash": "Booking request submitted. It is now waiting for administrator approval.",
+      "cancel_button_visible": true
+    },
+    "responsive_375px": {
+      "facilities": {
+        "innerWidth": 375,
+        "documentScrollWidth": 375,
+        "bodyScrollWidth": 375
+      },
+      "booking": {
+        "innerWidth": 375,
+        "documentScrollWidth": 375,
+        "bodyScrollWidth": 375
+      },
+      "my_bookings": {
+        "innerWidth": 375,
+        "documentScrollWidth": 375,
+        "bodyScrollWidth": 375
+      },
+      "admin": {
+        "innerWidth": 375,
+        "documentScrollWidth": 375,
+        "bodyScrollWidth": 375
+      }
+    },
+    "browser_page_errors": [],
+    "seed_reset": {
+      "booking_count": 15
+    }
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,5 @@
+# Local database runtime files (not part of the submission)
+/mariadb-data/
+
+# macOS metadata
+.DS_Store

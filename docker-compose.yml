@@ -1,0 +1,38 @@
+# COMP4128 teaching stack, adapted from the DIS Docker repositories maintained
+# by Kian Ming Lim and originally created by Stuart Reeves.
+# Local teaching use only: the credentials below are deliberately simple.
+services:
+  php-apache:
+    image: comp4128/php-apache:2026
+    build:
+      context: ./php-apache
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./html:/var/www/html
+    depends_on:
+      - mariadb
+    restart: unless-stopped
+
+  mariadb:
+    image: mariadb:11.4
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - ./mariadb-data:/var/lib/mysql
+    environment:
+      TZ: "Asia/Shanghai"
+      MARIADB_ROOT_PASSWORD: "rootpwd"
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:5.2.2
+    environment:
+      PMA_HOST: mariadb
+      PMA_USER: root
+      PMA_PASSWORD: rootpwd
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - mariadb
+    restart: unless-stopped

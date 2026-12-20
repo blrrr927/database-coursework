@@ -1,0 +1,61 @@
+# 1. Overview and architecture
+
+This teaching exemplar implements a campus facility booking and approval system in the supplied COMP4128 Docker Compose stack. Students and staff use the browser to browse six facilities, request a fixed one-hour slot on a future date, track their own bookings and cancel where allowed. An administrator approves or rejects PENDING requests and sees all bookings.
+
+Figure 1(a) shows the runtime view. HTML, CSS and JavaScript run in the browser; PHP on Apache owns sessions, authorisation, validation and the workflow; MariaDB stores the five-table database reached only through PDO prepared statements. The unchanged starter exposes the app at localhost:8080, phpMyAdmin at localhost:8081, and stores data in the bind-mounted mariadb-data directory. The implementation is intentionally procedural PHP and server-rendered HTML, without a framework or optional extras.
+
+# 2. Requirements traceability
+
+Table 1 maps each compulsory rule R1–R10 to the implementation location and to the evidence that demonstrates it.
+
+# 3. Database design and normalisation
+
+## 3.1 Entity–relationship model and assumptions (A1)
+
+Figure 1(b) uses UML-style boxes and multiplicities consistently. DEPARTMENT has one to zero-or-many APP_USER members; APP_USER, FACILITY and SLOT each have one-to-zero-or-many BOOKING records. BOOKING resolves the many-to-many relationship between users and facilities and stores date, slot, status and creation time. APP_USER avoids the reserved word USER; the optional SLOT lookup is justified because it removes repeated start/end times.
+
+Design assumptions: (A1) each user belongs to exactly one department; if multi-department membership were allowed, APP_USER.department_id would be replaced by a USER_DEPARTMENT junction table. (A2) one user may hold at most one active (PENDING or APPROVED) request for a facility/date/slot; removing this rule would remove only the PHP duplicate check. (A3) several users may submit PENDING requests for the same slot, even alongside an APPROVED row; they stay PENDING until reviewed and are never auto-rejected. (A4) administrators review requests and do not create bookings.
+
+## 3.2 Functional dependencies and normalisation to 3NF (A2)
+
+Starting from unnormalised USER_BOOKINGS, removing the repeating booking group gives one row per booking. The 1NF relation contains (booking_id, user_id, user_name, user_email, user_role, dept_id, dept_name, facility_id, facility_name, facility_type, capacity, location, booking_date, slot_code, slot_start, slot_end, status, created_at), with booking_id the sole candidate key because it is globally unique. Because that key is a single attribute, no partial dependency exists and the relation is already in 2NF. (user_id, booking_id) is a superkey rather than a candidate key, and (facility_id, booking_date, slot_code) is not a candidate key because several PENDING requests may share it.
+
+The functional dependencies are booking_id → user_id, facility_id, booking_date, slot_code, status, created_at; user_id → user_name, user_email, user_role, dept_id; dept_id → dept_name; facility_id → facility_name, facility_type, capacity, location; and slot_code → slot_start, slot_end. The transitive dependencies through user, department, facility and slot details are removed by five 3NF relations: DEPARTMENT(department_id PK, department_name); APP_USER(user_id PK, user_name, user_email, user_role, dept_id FK, username, password_hash); FACILITY(facility_id PK, facility_name, facility_type, capacity, location); SLOT(slot_code PK, slot_start, slot_end); and BOOKING(booking_id PK, user_id FK, facility_id FK, booking_date, slot_code FK, status, created_at).
+
+Concrete anomalies removed: repeating department names would require many correlated UPDATEs after a rename; copying user details into every booking would duplicate email/name and lose an account when its last booking is deleted; repeated facility capacity/location and slot times could disagree. The separate tables store each fact once and let a department, user, facility or slot exist without a booking. These relations map to schema.sql and the ERD; username/password_hash depend on user_id for authentication, and generated approved_guard is a derived physical guard rather than an independently maintained fact.
+
+# 4. SQL implementation and observed results (A3)
+
+schema.sql creates the final five tables with named PRIMARY/FOREIGN KEY, NOT NULL, UNIQUE and CHECK constraints for role, facility type, positive capacity, slot order and status. approved_guard is stored as 1 only for APPROVED rows and NULL otherwise; UNIQUE(facility_id, booking_date, slot_code, approved_guard) allows many PENDING rows but at most one APPROVED row per slot. PHP still performs a readable conflict check before UPDATE, with this database key as a backstop.
+
+The sample contains 3 departments, 7 users (3 students, 3 staff, 1 administrator), 6 facilities (2 per type), 6 fixed slots and 15 bookings between 15 March and 18 June 2027. Sports Hall B has zero bookings; Chloe has no bookings; REJECTED and CANCELLED records exist; #1 (APPROVED) and #2 (PENDING) are the same-slot conflict pair; seeded passwords are bcrypt hashes.
+
+queries.sql demonstrates INSERT, UPDATE and DELETE in a transaction that is rolled back; the booking count remained 15. Query 1 returned all 15 rows with user and facility names across four joined tables. Query 2 returned counts 4, 4, 2, 2, 3, 0 for facilities 1–6, including the zero via COUNT(b.booking_id). Query 3 returned 1 for facility 1 / 2027-03-15 / S1. Query 4 returned the two users with no requests: admin and chloe.
+
+# 5. Interface and workflow (B4, B5)
+
+All pages share a red-and-white, square-corner visual system with labelled fields, focus indicators and wrapped navigation. Facilities come from the database; the type filter hides non-matching cards and updates the count without a reload. Request a booking refreshes the six fixed slots from the server for the chosen facility/date and labels only APPROVED slots as Already approved. JavaScript gives immediate messages for missing facility/date/slot or a non-future date and asks for confirmation before cancellation; PHP repeats the critical checks. My bookings shows only the signed-in user's records, with Cancel offered only for PENDING/APPROVED. Admin lists PENDING requests with Approve/Reject above all bookings. Figure 2 shows the key screens, including the R7 error that leaves #2 PENDING. At 375 pixels the header wraps, fields stack and the measured document width equals the viewport on the facilities, booking, bookings and admin pages.
+
+# 6. Verification and test evidence (B9)
+
+tests/http_test.py drove the running stack over HTTP with separate user sessions and reset the database before and after. The recorded run on 21 December 2026 at 01:34 CST passed 26 of 26 checks; raw results are in docs/evidence/http_test_results.json. A separate real-browser pass confirmed the filter, validation, confirmation dialog, red square theme and 375 px layout in docs/evidence/ui_test_results.json. Table 2 reports T1–T8 with observed database state before and after.
+
+Additional checks covered guest redirects, generic invalid-login text, malformed inputs, duplicate active request rejection, POST-only logout, CHECK/UNIQUE database constraints and R10. After docker compose stop/start, booking #16 remained CANCELLED with its creation time and the row count stayed 18 before the final reset to 15. No PHP warning or fatal error appeared in tested responses or Apache logs.
+
+# 7. Design decisions, challenges and limitations
+
+Procedural PHP with shared includes and server-rendered availability was preferred to an MVC framework or AJAX because it keeps the path from form to SQL to HTML visible to undergraduates. R7 is enforced twice: a transaction locks the request and checks for an APPROVED peer before UPDATE, while the generated unique guard catches a remaining race. An application-only check is race-prone; a trigger or stored procedure would add more machinery than this scale needs. Optional features were omitted; hashing, prepared statements, output escaping, CSRF, POST/PRG and server-side role checks protect required behaviour rather than add scope.
+
+Two integration problems were fixed by testing. Containers default to UTC, so bootstrap.php sets Asia/Shanghai and the browser repeats the rule; T2a rejected yesterday and today. MariaDB first raised error 1267 when query 3 compared a user variable with slot_code because of mixed collations; setting the connection collation in queries.sql to utf8mb4_unicode_ci fixed it and the query then returned 1.
+
+This is a local teaching stack with simple default credentials and HTTP, not a hardened deployment. Conflict checks are functional single-user tests; no high-concurrency stress test was run, although the unique guard is present. Lists are unpaginated, sessions may require a fresh login after restart, and only the exact facility/date/slot conflict is in scope. Future improvements could add notifications, pagination or audit reporting, none required by the brief.
+
+# 8. User manual (student/staff and administrator)
+
+Students and staff: open http://localhost:8080 and sign in with a test account from README.md. The Facilities page lists all six spaces; choose a type in the filter to narrow the list (Figure 2a). Select Request a booking, choose a facility and a future date, then select Show approved slots. Amber Already approved labels mean an approved booking exists; Available means none does (Figure 2b). Choose one of the six slots and select Submit request. The confirmation opens My bookings, where the new request is PENDING. Use Cancel booking on your own PENDING or APPROVED item and confirm the prompt (Figure 2c). REJECTED and CANCELLED items are final.
+
+Administrators: sign in as admin and open Admin. Pending requests appear first. Select Approve or Reject. If the same facility, date and slot already has an approved booking, approval is blocked and the request stays PENDING (Figure 2d). All bookings, with owner and status, appear below. Sign out with the navigation button.
+
+# 9. AI-use statement
+
+No AI involved

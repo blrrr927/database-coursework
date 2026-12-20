@@ -1,0 +1,136 @@
+{
+  "executed_at_cst": "2026-12-21T01:34:04.258762+08:00",
+  "passed": 26,
+  "tests": [
+    {
+      "name": "R1 facilities",
+      "status": "PASS",
+      "details": "6 rows: 2 Classroom, 2 Laboratory, 2 Sports Hall; all with required fields"
+    },
+    {
+      "name": "R2 roles and hashing",
+      "status": "PASS",
+      "details": "7 users: 3 students, 3 staff, 1 administrator; all password hashes use bcrypt"
+    },
+    {
+      "name": "R3 slots",
+      "status": "PASS",
+      "details": "Six fixed one-hour slots S1-S6 have the required start and end times"
+    },
+    {
+      "name": "Sample data coverage",
+      "status": "PASS",
+      "details": "3 departments, 6 facilities, 7 users, 15 bookings, all statuses, approved+pending conflict, zero-booking facility and user, dates in range"
+    },
+    {
+      "name": "Authentication guard",
+      "status": "PASS",
+      "details": "Guests redirect to login; bad credentials show a generic error; guest POST creates no booking"
+    },
+    {
+      "name": "B4 facility list",
+      "status": "PASS",
+      "details": "All six seeded facilities with name/type/capacity/location are rendered from the database"
+    },
+    {
+      "name": "B4 availability list",
+      "status": "PASS",
+      "details": "Booking form renders six fixed slots; Sports Hall B on 2027-06-22 shows none already approved"
+    },
+    {
+      "name": "T1 valid request",
+      "status": "PASS",
+      "details": "Chloe request created booking #16 as PENDING with created_at=2026-12-21 01:33:55; rows 15 -> 16"
+    },
+    {
+      "name": "B4 approved-only availability",
+      "status": "PASS",
+      "details": "A PENDING row is not shown as already approved"
+    },
+    {
+      "name": "T2a invalid dates",
+      "status": "PASS",
+      "details": "Past (2026-12-20) and same-day (2026-12-21, CST) rejected server-side; booking count stayed 16"
+    },
+    {
+      "name": "T2b invalid slot",
+      "status": "PASS",
+      "details": "Edited form slot S9 rejected server-side; booking count stayed 16"
+    },
+    {
+      "name": "B6 malformed request validation",
+      "status": "PASS",
+      "details": "Missing fields, unknown facility, non-numeric facility and invalid calendar date rejected without PHP warnings or rows added"
+    },
+    {
+      "name": "Staff access",
+      "status": "PASS",
+      "details": "Staff can log in and view own bookings; admin page returns 403"
+    },
+    {
+      "name": "Duplicate active request",
+      "status": "PASS",
+      "details": "Second identical staff submission rejected; count stayed 17"
+    },
+    {
+      "name": "Administrator access",
+      "status": "PASS",
+      "details": "Admin views pending requests and all bookings; cannot open student/staff booking pages"
+    },
+    {
+      "name": "T3 approve pending",
+      "status": "PASS",
+      "details": "Booking #16: PENDING -> APPROVED with success message"
+    },
+    {
+      "name": "T4 approval conflict",
+      "status": "PASS",
+      "details": "Booking #2 remained PENDING; clear conflict message; one APPROVED row for facility 1/2027-03-15/S1"
+    },
+    {
+      "name": "T5 reject pending",
+      "status": "PASS",
+      "details": "Booking #4: PENDING -> REJECTED with success message"
+    },
+    {
+      "name": "T6 owner cancellation",
+      "status": "PASS",
+      "details": "Booking #16: APPROVED -> CANCELLED; row retained; success message shown"
+    },
+    {
+      "name": "R8 date-independent cancel",
+      "status": "PASS",
+      "details": "Owner cancelled approved booking #18 dated 2026-12-01 (before today); status is CANCELLED"
+    },
+    {
+      "name": "T7 roles and ownership",
+      "status": "PASS",
+      "details": "Student/staff direct admin POSTs and cross-user cancels return 403 and change nothing; admin cannot use owner cancellation"
+    },
+    {
+      "name": "T8 final statuses",
+      "status": "PASS",
+      "details": "REJECTED #4 and CANCELLED #16 remained unchanged after approve attempts; REJECTED #5 could not be cancelled; clear messages shown"
+    },
+    {
+      "name": "Database constraints",
+      "status": "PASS",
+      "details": "CHECK rejects an unknown status; UNIQUE generated-column guard rejects a second APPROVED for the same slot"
+    },
+    {
+      "name": "Logout",
+      "status": "PASS",
+      "details": "POST logout destroys the session; protected page redirects to login again"
+    },
+    {
+      "name": "R10 persistence",
+      "status": "PASS",
+      "details": "After docker compose stop/start, booking #16 is still CANCELLED and row count is still 18; app responds again"
+    },
+    {
+      "name": "Clean reset",
+      "status": "PASS",
+      "details": "schema.sql then sample_data.sql restores exactly 15 baseline bookings"
+    }
+  ]
+}

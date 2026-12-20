@@ -1,0 +1,59 @@
+COMP4128 coursework — actual SQL outputs
+Generated on 2026-12-21 01:10:57 CST
+MariaDB version: 11.4.13-MariaDB-ubu2404
+
+Row count after schema + sample_data (queries.sql transactions rolled back):
++--------------+
+| booking_rows |
++--------------+
+|           15 |
++--------------+
++-----------+-------+
+| status    | total |
++-----------+-------+
+| APPROVED  |     5 |
+| CANCELLED |     2 |
+| PENDING   |     6 |
+| REJECTED  |     2 |
++-----------+-------+
+
++------------+-------------+---------------+--------------+-----------+------------+----------+-----------+
+| booking_id | user_name   | facility_name | booking_date | slot_code | start_time | end_time | status    |
++------------+-------------+---------------+--------------+-----------+------------+----------+-----------+
+|          1 | Alice Chen  | Classroom A   | 2027-03-15   | S1        | 09:00      | 10:00    | APPROVED  |
+|          2 | David Smith | Classroom A   | 2027-03-15   | S1        | 09:00      | 10:00    | PENDING   |
+|          3 | Ben Patel   | Classroom B   | 2027-03-16   | S2        | 10:00      | 11:00    | APPROVED  |
+|          4 | Alice Chen  | Computing Lab | 2027-04-01   | S3        | 11:00      | 12:00    | PENDING   |
+|          5 | Emma Brown  | Science Lab   | 2027-04-05   | S4        | 13:00      | 14:00    | REJECTED  |
+|          6 | David Smith | Sports Hall A | 2027-04-10   | S5        | 14:00      | 15:00    | CANCELLED |
+|          7 | Ben Patel   | Classroom A   | 2027-04-12   | S6        | 15:00      | 16:00    | PENDING   |
+|          8 | Farid Khan  | Classroom B   | 2027-04-15   | S2        | 10:00      | 11:00    | APPROVED  |
+|          9 | Alice Chen  | Science Lab   | 2027-05-01   | S1        | 09:00      | 10:00    | REJECTED  |
+|         10 | David Smith | Computing Lab | 2027-05-03   | S4        | 13:00      | 14:00    | APPROVED  |
+|         11 | Emma Brown  | Sports Hall A | 2027-05-10   | S2        | 10:00      | 11:00    | CANCELLED |
+|         12 | Ben Patel   | Classroom A   | 2027-06-01   | S1        | 09:00      | 10:00    | APPROVED  |
+|         13 | Alice Chen  | Sports Hall A | 2027-06-07   | S6        | 15:00      | 16:00    | PENDING   |
+|         14 | Emma Brown  | Classroom B   | 2027-06-12   | S1        | 09:00      | 10:00    | PENDING   |
+|         15 | David Smith | Classroom B   | 2027-06-18   | S3        | 11:00      | 12:00    | PENDING   |
++------------+-------------+---------------+--------------+-----------+------------+----------+-----------+
++-------------+---------------+---------------+
+| facility_id | facility_name | booking_count |
++-------------+---------------+---------------+
+|           1 | Classroom A   |             4 |
+|           2 | Classroom B   |             4 |
+|           3 | Computing Lab |             2 |
+|           4 | Science Lab   |             2 |
+|           5 | Sports Hall A |             3 |
+|           6 | Sports Hall B |             0 |
++-------------+---------------+---------------+
++----------------------+
+| has_approved_booking |
++----------------------+
+|                    1 |
++----------------------+
++---------+----------+-------------+---------------+
+| user_id | username | full_name   | role          |
++---------+----------+-------------+---------------+
+|       1 | admin    | Omar Hassan | administrator |
+|       4 | chloe    | Chloe Wong  | student       |
++---------+----------+-------------+---------------+
